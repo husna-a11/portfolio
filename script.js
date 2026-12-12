@@ -19,12 +19,29 @@ document.querySelectorAll('.nav-links a').forEach(link => {
     });
 });
 
-// Form Submission Feedback
+// Form Submission with Formspree
 const contactForm = document.getElementById('contactForm');
 const formMessage = document.getElementById('formMessage');
-contactForm.addEventListener('submit', (e) => {
+
+contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = document.getElementById('username').value;
-    formMessage.textContent = `Thank you, ${name}! Your form has been submitted.`;
-    contactForm.reset();
+    formMessage.textContent = "Sending...";
+    const data = new FormData(contactForm);
+
+    try {
+        const response = await fetch(contactForm.action, {
+            method: 'POST',
+            body: data,
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.ok) {
+            formMessage.textContent = "Thank you! Your message has been sent to my email.";
+            contactForm.reset();
+        } else {
+            formMessage.textContent = "Oops! Something went wrong. Please try again.";
+        }
+    } catch (error) {
+        formMessage.textContent = "Network error. Please check your connection and try again.";
+    }
 });
